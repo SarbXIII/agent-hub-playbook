@@ -60,3 +60,11 @@ The gap was on the artefact side. The hub's own reader already corrected BOMs, b
 Regenerated with `cmd /c "git diff -- … > path"`: first bytes `64 69 66 66` (UTF-8, `diff`), 29,475 bytes, 830 lines. The reviewer read the file, and round 2 returned ACCEPT.
 
 In Windows PowerShell 5.1, avoid `python -c` with quoted code: write a temporary script instead.
+
+## Sixth recurrence (2026-11)
+
+The same pattern came back a sixth time. Two of four variants delivered logs written with `Tee-Object` and `>` in UTF-16LE; a third left them with em dashes broken by a legacy code page.
+
+- **Cause.** The warning from the previous recurrence does not reach the executors. The contract does not require UTF-8, does not check that a reader can open the log, and the subagents use the shell's convenient redirect.
+- **Action.** Every contract that carries logs includes the clause: every log is written through a route that emits UTF-8 without a BOM — the writing tool, `cmd /c "… > path"` when the child program emits UTF-8, or `Set-Content -Encoding utf8` only after its BOM has been checked — and it is verified that it reads as text before close. Management's verification opens the log instead of only citing it.
+- **Evidence.** Two logs in UTF-16LE and one with broken characters in the delivery. The regenerated file from the fifth recurrence stands as the correct-write reference.
